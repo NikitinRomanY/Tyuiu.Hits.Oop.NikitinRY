@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "dgSpecHash": "iFjLx69+RF8=",
+  "success": true,
+  "projectFilePath": "C:\\Tyuiu.Hits.Oop.NikitinRY\\Tyuiu.Hits.Oop.NikitinRY\\Tyuiu.Hits.Oop.NikitinRY.Sprint6\\Tyuiu.Hits.Oop.NikitinRY.Sprint6\\Tyuiu.Hits.Oop.NikitinRY.Sprint6.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\4890167\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\8.0.30\\microsoft.windowsdesktop.app.ref.8.0.30.nupkg.sha512",
+    "C:\\Users\\4890167\\.nuget\\packages\\microsoft.netcore.app.ref\\8.0.30\\microsoft.netcore.app.ref.8.0.30.nupkg.sha512",
+    "C:\\Users\\4890167\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\8.0.30\\microsoft.aspnetcore.app.ref.8.0.30.nupkg.sha512",
+    "C:\\Users\\4890167\\.nuget\\packages\\microsoft.netcore.app.host.win-x64\\8.0.30\\microsoft.netcore.app.host.win-x64.8.0.30.nupkg.sha512"
+  ],
+  "logs": []
+}

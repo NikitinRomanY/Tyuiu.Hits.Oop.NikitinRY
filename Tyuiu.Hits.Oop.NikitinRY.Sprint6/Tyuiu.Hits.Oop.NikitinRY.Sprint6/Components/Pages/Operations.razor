@@ -1,0 +1,114 @@
+﻿@page "/operations"
+@rendermode InteractiveServer
+@inject IInventoryService Inventory
+
+<PageTitle>Операции</PageTitle>
+
+<h3>Операции с товарами</h3>
+
+<div class="row mb-3">
+    <div class="col-md-3">
+        <label>Товар</label>
+        <select class="form-select" @bind="selectedProductId">
+            <option value="0">-- выберите --</option>
+            @foreach (var p in Inventory.Products)
+            {
+                <option value="@p.Id">@p.Name (@p.Quantity шт.)</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label>Сотрудник</label>
+        <select class="form-select" @bind="selectedEmployeeId">
+            <option value="0">-- выберите --</option>
+            @foreach (var e in Inventory.Employees)
+            {
+                <option value="@e.Id">@e.FullName</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label>Тип</label>
+        <select class="form-select" @bind="operationType">
+            <option value="Income">Приход</option>
+            <option value="Sale">Продажа</option>
+            <option value="WriteOff">Списание</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label>Количество</label>
+        <input type="number" class="form-control" @bind="quantity" />
+    </div>
+    <div class="col-md-2 align-self-end">
+        <button class="btn btn-primary" @onclick="AddOperation">Добавить</button>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <div class="alert alert-info">@message</div>
+}
+
+<table class="table table-sm">
+    <thead>
+        <tr>
+            <th>Дата</th>
+            <th>Товар</th>
+            <th>Сотрудник</th>
+            <th>Тип</th>
+            <th>Кол-во</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var op in Inventory.Operations.OrderByDescending(o => o.Date))
+        {
+            var product = Inventory.Products.FirstOrDefault(p => p.Id == op.ProductId);
+            var employee = Inventory.Employees.FirstOrDefault(e => e.Id == op.EmployeeId);
+            <tr>
+                <td>@op.Date.ToString("dd.MM.yyyy HH:mm")</td>
+                <td>@product?.Name</td>
+                <td>@employee?.FullName</td>
+                <td>@op.Type</td>
+                <td>@op.Quantity</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private int selectedProductId;
+    private int selectedEmployeeId;
+    private OperationType operationType = OperationType.Income;
+    private int quantity = 1;
+    private string message = "";
+
+    private void AddOperation()
+    {
+        if (selectedProductId == 0 || selectedEmployeeId == 0 || quantity <= 0)
+        {
+            message = "Выберите товар, сотрудника и укажите положительное количество.";
+            return;
+        }
+
+        var product = Inventory.Products.FirstOrDefault(p => p.Id == selectedProductId);
+        bool ok = Inventory.AddOperation(new StockOperation
+        {
+            ProductId = selectedProductId,
+            EmployeeId = selectedEmployeeId,
+            Type = operationType,
+            Quantity = quantity
+        });
+
+        if (ok)
+        {
+            message = $"Операция {operationType} выполнена.";
+            quantity = 1;
+        }
+        else
+        {
+            message = product != null && operationType != OperationType.Income
+                ? $"Недостаточно товара «{product.Name}» (на складе {product.Quantity})."
+                : "Операция отклонена.";
+        }
+    }
+}

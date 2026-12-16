@@ -1,0 +1,131 @@
+﻿@page "/inventory"
+@rendermode InteractiveServer
+@inject IInventoryService InvService
+<PageTitle>Инвентаризация</PageTitle>
+
+<h3>Инвентаризация</h3>
+
+<div class="row mb-3">
+    <div class="col-md-3">
+        <label>Сотрудник</label>
+        <select class="form-select" @bind="selectedEmployeeId">
+            <option value="0">-- выберите --</option>
+            @foreach (var e in InvService.Employees)
+            {
+                <option value="@e.Id">@e.FullName</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-5">
+        <label>Комментарий</label>
+        <input class="form-control" @bind="comment" />
+    </div>
+    <div class="col-md-4 align-self-end">
+        <button class="btn btn-primary" @onclick="StartCheck">Провести инвентаризацию</button>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <div class="alert alert-info">@message</div>
+}
+
+<table class="table table-sm">
+    <thead>
+        <tr>
+            <th>Товар</th>
+            <th>Учётный остаток</th>
+            <th>Фактический остаток</th>
+            <th>Разница</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in items)
+        {
+            <tr>
+                <td>@item.ProductName</td>
+                <td>@item.RecordedQuantity</td>
+                <td><input type="number" class="form-control form-control-sm" @bind="item.ActualQuantity" /></td>
+                <td>
+                    @item.Difference
+                    @if (item.Difference < 0)
+                    {
+                        <span class="text-danger">(недостача)</span>
+                    }
+                    else if (item.Difference > 0)
+                    {
+                        <span class="text-success">(излишек)</span>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h5>История инвентаризаций</h5>
+
+<table class="table table-sm">
+    <thead>
+        <tr>
+            <th>Дата</th>
+            <th>Сотрудник</th>
+            <th>Комментарий</th>
+            <th>Позиций</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var check in InvService.InventoryChecks.OrderByDescending(c => c.Date))
+        {
+            var emp = InvService.Employees.FirstOrDefault(e => e.Id == check.EmployeeId);
+            <tr>
+                <td>@check.Date.ToString("dd.MM.yyyy HH:mm")</td>
+                <td>@emp?.FullName</td>
+                <td>@check.Comment</td>
+                <td>@check.Items.Count</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private int selectedEmployeeId;
+    private string comment = "";
+    private string message = "";
+    private List<InventoryItem> items = new();
+
+    protected override void OnInitialized()
+    {
+        LoadItems();
+    }
+
+    private void LoadItems()
+    {
+        items = InvService.Products.Select(p => new InventoryItem
+        {
+            ProductId = p.Id,
+            ProductName = p.Name,
+            RecordedQuantity = p.Quantity,
+            ActualQuantity = p.Quantity
+        }).ToList();
+    }
+
+    private void StartCheck()
+    {
+        if (selectedEmployeeId == 0)
+        {
+            message = "Выберите сотрудника.";
+            return;
+        }
+
+        InvService.AddInventoryCheck(new InventoryCheck
+        {
+            EmployeeId = selectedEmployeeId,
+            Comment = comment,
+            Items = items
+        });
+
+        message = "Инвентаризация проведена, остатки обновлены.";
+        comment = "";
+        LoadItems();
+    }
+}

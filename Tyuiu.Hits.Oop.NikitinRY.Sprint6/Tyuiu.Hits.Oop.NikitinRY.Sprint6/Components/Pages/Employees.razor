@@ -1,0 +1,79 @@
+﻿@page "/employees"
+@rendermode InteractiveServer
+@inject IInventoryService Inventory
+
+<PageTitle>Сотрудники</PageTitle>
+
+<h3>Сотрудники</h3>
+
+<div class="row mb-3">
+    <div class="col-md-4">
+        <label>ФИО</label>
+        <input class="form-control" @bind="newFullName" placeholder="Иван Петров" />
+    </div>
+    <div class="col-md-4">
+        <label>Должность</label>
+        <input class="form-control" @bind="newPosition" placeholder="Менеджер" />
+    </div>
+    <div class="col-md-4 align-self-end">
+        <button class="btn btn-primary" @onclick="AddEmployee">Добавить сотрудника</button>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <div class="alert alert-info">@message</div>
+}
+
+<table class="table table-sm">
+    <thead>
+        <tr>
+            <th>ФИО</th>
+            <th>Должность</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var e in Inventory.Employees)
+        {
+            <tr>
+                <td>@e.FullName</td>
+                <td>@e.Position</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-danger" @onclick="() => Remove(e.Id)">Удалить</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private string newFullName = "";
+    private string newPosition = "";
+    private string message = "";
+
+    private void AddEmployee()
+    {
+        if (string.IsNullOrWhiteSpace(newFullName))
+        {
+            message = "Укажите ФИО сотрудника.";
+            return;
+        }
+
+        Inventory.AddEmployee(new Employee
+        {
+            FullName = newFullName,
+            Position = newPosition
+        });
+
+        message = $"Сотрудник «{newFullName}» добавлен.";
+        newFullName = "";
+        newPosition = "";
+    }
+
+    private void Remove(int id)
+    {
+        Inventory.RemoveEmployee(id);
+        message = "Сотрудник удалён.";
+    }
+}

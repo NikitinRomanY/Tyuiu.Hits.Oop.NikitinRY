@@ -1,0 +1,74 @@
+﻿@page "/reports"
+@rendermode InteractiveServer
+@inject IInventoryService Inventory
+
+<PageTitle>Отчёт по продажам</PageTitle>
+
+<h3>Отчёт по продажам</h3>
+
+<div class="row mb-3">
+    <div class="col-md-3">
+        <label>С даты</label>
+        <input type="date" class="form-control" @bind="fromDate" />
+    </div>
+    <div class="col-md-3">
+        <label>По дату</label>
+        <input type="date" class="form-control" @bind="toDate" />
+    </div>
+    <div class="col-md-3 align-self-end">
+        <button class="btn btn-primary" @onclick="BuildReport">Сформировать</button>
+    </div>
+</div>
+
+@if (sales.Any())
+{
+    <table class="table table-sm">
+        <thead>
+            <tr>
+                <th>Товар</th>
+                <th>Продано (шт.)</th>
+                <th>Сумма</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var group in sales.GroupBy(s => s.ProductId))
+            {
+                var product = Inventory.Products.FirstOrDefault(p => p.Id == group.Key);
+                var totalQty = group.Sum(g => g.Quantity);
+                var totalSum = totalQty * (product?.Price ?? 0);
+                <tr>
+                    <td>@product?.Name</td>
+                    <td>@totalQty</td>
+                    <td>@totalSum.ToString("C")</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <th>Итого</th>
+                <th>@sales.Sum(s => s.Quantity)</th>
+                <th>@(sales.Sum(s => s.Quantity * (Inventory.Products.FirstOrDefault(p => p.Id == s.ProductId)?.Price ?? 0)).ToString("C"))</th>
+            </tr>
+        </tfoot>
+    </table>
+}
+else
+{
+    <p>Продаж за выбранный период нет.</p>
+}
+
+@code {
+    private DateTime? fromDate;
+    private DateTime? toDate;
+    private List<StockOperation> sales = new();
+
+    protected override void OnInitialized()
+    {
+        BuildReport();
+    }
+
+    private void BuildReport()
+    {
+        sales = Inventory.GetSales(fromDate, toDate?.AddDays(1)).ToList();
+    }
+}

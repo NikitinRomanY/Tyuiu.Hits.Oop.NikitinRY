@@ -1,0 +1,121 @@
+﻿@page "/products"
+@rendermode InteractiveServer
+@inject IInventoryService Inventory
+
+<PageTitle>Товары</PageTitle>
+
+<h3>Товары</h3>
+
+<div class="row mb-3">
+    <div class="col-md-3">
+        <label>Название</label>
+        <input class="form-control" @bind="newName" placeholder="Ноутбук" />
+    </div>
+    <div class="col-md-2">
+        <label>Артикул</label>
+        <input class="form-control" @bind="newSku" placeholder="NB-001" />
+    </div>
+    <div class="col-md-2">
+        <label>Категория</label>
+        <input class="form-control" @bind="newCategory" placeholder="Электроника" />
+    </div>
+    <div class="col-md-2">
+        <label>Цена</label>
+        <input type="number" class="form-control" @bind="newPrice" />
+    </div>
+    <div class="col-md-1">
+        <label>Остаток</label>
+        <input type="number" class="form-control" @bind="newQuantity" />
+    </div>
+    <div class="col-md-1">
+        <label>Мин.</label>
+        <input type="number" class="form-control" @bind="newMinStock" />
+    </div>
+</div>
+
+<div class="mb-3">
+    <button class="btn btn-primary" @onclick="AddProduct">Добавить товар</button>
+</div>
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <div class="alert alert-info">@message</div>
+}
+
+<table class="table table-sm">
+    <thead>
+        <tr>
+            <th>Название</th>
+            <th>Артикул</th>
+            <th>Категория</th>
+            <th>Цена</th>
+            <th>Остаток</th>
+            <th>Мин.</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Inventory.Products)
+        {
+            <tr>
+                <td>@p.Name</td>
+                <td>@p.Sku</td>
+                <td>@p.Category</td>
+                <td>@p.Price.ToString("C")</td>
+                <td>@p.Quantity</td>
+                <td>@p.MinStock</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-danger" @onclick="() => Remove(p.Id)">Удалить</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private string newName = "";
+    private string newSku = "";
+    private string newCategory = "";
+    private decimal newPrice;
+    private int newQuantity = 1;
+    private int newMinStock = 5;
+    private string message = "";
+
+    private void AddProduct()
+    {
+        if (string.IsNullOrWhiteSpace(newName) || string.IsNullOrWhiteSpace(newSku))
+        {
+            message = "Укажите название и артикул.";
+            return;
+        }
+        if (newPrice <= 0)
+        {
+            message = "Цена должна быть положительной.";
+            return;
+        }
+
+        Inventory.AddProduct(new Product
+        {
+            Name = newName,
+            Sku = newSku,
+            Category = newCategory,
+            Price = newPrice,
+            Quantity = newQuantity,
+            MinStock = newMinStock
+        });
+
+        message = $"Товар «{newName}» добавлен.";
+        newName = "";
+        newSku = "";
+        newCategory = "";
+        newPrice = 0;
+        newQuantity = 1;
+        newMinStock = 5;
+    }
+
+    private void Remove(int id)
+    {
+        Inventory.RemoveProduct(id);
+        message = "Товар удалён.";
+    }
+}

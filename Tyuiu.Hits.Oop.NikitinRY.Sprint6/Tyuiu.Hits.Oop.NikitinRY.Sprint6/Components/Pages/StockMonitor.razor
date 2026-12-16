@@ -1,0 +1,58 @@
+﻿@page "/"
+@page "/stock"
+@rendermode InteractiveServer
+@inject IInventoryService Inventory
+
+<PageTitle>Мониторинг запасов</PageTitle>
+
+<h3>Мониторинг запасов</h3>
+
+<p>Товары с остатком не выше минимального порога:</p>
+
+<table class="table table-sm">
+    <thead>
+        <tr>
+            <th>Товар</th>
+            <th>Категория</th>
+            <th>Остаток</th>
+            <th>Мин. остаток</th>
+            <th>Цена</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Inventory.GetLowStock())
+        {
+            <tr>
+                <td>@p.Name</td>
+                <td>@p.Category</td>
+                <td class="text-danger">@p.Quantity</td>
+                <td>@p.MinStock</td>
+                <td>@p.Price.ToString("C")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h5>Все товары</h5>
+
+<table class="table table-sm">
+    <thead>
+        <tr>
+            <th>Товар</th>
+            <th>Артикул</th>
+            <th>Остаток</th>
+            <th>Мин.</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Inventory.Products)
+        {
+            <tr>
+                <td>@p.Name</td>
+                <td>@p.Sku</td>
+                <td>@p.Quantity</td>
+                <td>@p.MinStock</td>
+            </tr>
+        }
+    </tbody>
+</table>
